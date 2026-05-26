@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NRL Fantasy Draft — 2026 SOO Game 1</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f0;color:#1a1a1a;min-height:100vh}
+  .container{max-width:900px;margin:0 auto;padding:1.5rem}
+  h1{font-size:22px;font-weight:600;margin-bottom:4px}
+  .subtitle{font-size:13px;color:#666;margin-bottom:1.5rem}
+  .badge{display:inline-block;font-size:12px;padding:3px 10px;border-radius:20px;background:#dbeafe;color:#1e40af;font-weight:500}
+
+  .round-bar{display:flex;align-items:center;gap:8px;margin-bottom:1rem;padding:10px 14px;background:#fff;border-radius:10px;border:1px solid #e5e5e5;flex-wrap:wrap}
+  .round-bar span{font-size:13px;color:#666}
+  .round-bar strong{color:#111}
+
+  .snake-order{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+  .chip{font-size:12px;padding:4px 10px;border-radius:20px;border:1px solid #e5e5e5;color:#666;background:#fff;transition:all 0.2s}
+  .chip.active{background:#dbeafe;border-color:#93c5fd;color:#1e40af;font-weight:600}
+  .chip.done{background:#dcfce7;border-color:#86efac;color:#166534}
+
+  .view-toggle{display:flex;gap:6px;margin-bottom:1rem;align-items:center}
+  .view-btn{font-size:13px;padding:6px 14px;border-radius:8px;border:1px solid #e5e5e5;background:#fff;color:#555;cursor:pointer;transition:all 0.15s}
+  .view-btn.active{background:#111;color:#fff;border-color:#111}
+  .view-btn:hover:not(.active){background:#f5f5f5}
+  .spacer{flex:1}
+  .reset-btn{font-size:13px;padding:6px 14px;border-radius:8px;border:1px solid #e5e5e5;background:#fff;color:#555;cursor:pointer}
+  .reset-btn:hover{background:#fef2f2;color:#dc2626;border-color:#fca5a5}
+
+  .main-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem}
+  @media(max-width:600px){.main-grid{grid-template-columns:1fr}}
+
+  .panel{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:1rem}
+  .panel-title{font-size:12px;font-weight:600;color:#888;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.05em}
+
+  .pos-slot{display:flex;align-items:center;gap:8px;padding:7px 6px;border-bottom:1px solid #f0f0f0;border-radius:6px}
+  .pos-slot:last-child{border-bottom:none}
+  .pos-slot.current{background:#eff6ff}
+  .pos-tag{font-size:11px;font-weight:600;min-width:52px;color:#888}
+  .slot-name{font-size:13px;color:#111;flex:1;font-weight:500}
+  .slot-empty{font-size:13px;color:#bbb;font-style:italic;flex:1}
+  .slot-picking{font-size:12px;color:#3b82f6;font-style:italic;flex:1}
+  .state-badge{font-size:11px;padding:2px 7px;border-radius:20px}
+  .state-nsw{background:#dbeafe;color:#1e40af}
+  .state-qld{background:#fef3c7;color:#92400e}
+
+  .pos-req{font-size:12px;color:#1e40af;margin-bottom:8px;padding:7px 10px;background:#eff6ff;border-radius:8px;border:1px solid #bfdbfe}
+  .filter-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+  .filter-btn{font-size:12px;padding:4px 10px;border-radius:20px;border:1px solid #e5e5e5;background:#fff;color:#666;cursor:pointer;transition:all 0.1s}
+  .filter-btn.sel{background:#111;color:#fff;border-color:#111}
+  .filter-btn:hover:not(.sel){background:#f5f5f5}
+
+  .player-list{max-height:300px;overflow-y:auto}
+  .player-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;transition:background 0.1s;border:1px solid transparent}
+  .player-row:hover:not(.picked){background:#f5f5f5}
+  .player-row.fits{border-color:#bfdbfe;background:#f0f7ff}
+  .player-row.fits:hover{background:#dbeafe}
+  .player-row.picked{opacity:0.3;pointer-events:none;text-decoration:line-through}
+  .p-name{font-size:13px;color:#111;flex:1;font-weight:500}
+  .p-pos{font-size:11px;color:#888;min-width:80px}
+
+  .complete-banner{padding:1rem 1.25rem;background:#dcfce7;border:1px solid #86efac;border-radius:12px;color:#14532d;font-size:14px;text-align:center;margin-bottom:1rem;font-weight:500}
+
+  .boards-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:1rem}
+  @media(max-width:600px){.boards-grid{grid-template-columns:repeat(2,1fr)}}
+  .board-col{background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:10px}
+  .board-name{font-size:13px;font-weight:600;color:#111;margin-bottom:8px;text-align:center;padding-bottom:6px;border-bottom:1px solid #f0f0f0}
+  .board-slot{margin-bottom:6px}
+  .board-slot-label{font-size:10px;color:#aaa;margin-bottom:2px;text-transform:uppercase;letter-spacing:0.04em}
+  .board-slot-val{font-size:11px;color:#111;padding:4px 6px;background:#f8f8f8;border-radius:5px;min-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+  .board-slot-val.empty{color:#ccc;font-style:italic;font-weight:400}
+
+  .pick-log-wrap{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:1rem;margin-bottom:1rem}
+  .log-title{font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px}
+  .pick-log{max-height:120px;overflow-y:auto}
+  .log-row{font-size:12px;padding:4px 0;border-bottom:1px solid #f5f5f5;color:#666}
+  .log-row:last-child{border-bottom:none}
+  .log-row b{color:#111}
+
+  .full-teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:4px">
+    <h1>🏉 NRL Fantasy Draft</h1>
+    <span class="badge">2026 SOO Game 1</span>
+  </div>
+  <p class="subtitle">Snake draft · NSW Blues &amp; QLD Maroons squads · 5 rounds</p>
+  <div id="app"></div>
+</div>
+
+<script>
+const PLAYERS = [
+  {name:"James Tedesco",pos:["FB"],label:"Fullback",state:"NSW",num:1},
+  {name:"Brian To'o",pos:["WFB"],label:"Wing",state:"NSW",num:2},
+  {name:"Stephen Crichton",pos:["CTR"],label:"Centre",state:"NSW",num:3},
+  {name:"Kotoni Staggs",pos:["CTR"],label:"Centre",state:"NSW",num:4},
+  {name:"Tolutau Koula",pos:["WFB"],label:"Wing",state:"NSW",num:5},
+  {name:"Ethan Strange",pos:["5/8"],label:"Five-eighth",state:"NSW",num:6},
+  {name:"Nathan Cleary",pos:["HB"],label:"Halfback",state:"NSW",num:7},
+  {name:"Addin Fonua-Blake",pos:["MID"],label:"Prop",state:"NSW",num:8},
+  {name:"Reece Robson",pos:["HK"],label:"Hooker",state:"NSW",num:9},
+  {name:"Mitch Barnett",pos:["MID"],label:"Prop",state:"NSW",num:10},
+  {name:"Hudson Young",pos:["EDG"],label:"Second Row",state:"NSW",num:11},
+  {name:"Haumole Olakau'atu",pos:["EDG"],label:"Second Row",state:"NSW",num:12},
+  {name:"Isaah Yeo",pos:["MID"],label:"Lock",state:"NSW",num:13},
+  {name:"Victor Radley",pos:["MID","EDG"],label:"Bench Fwd",state:"NSW",num:14},
+  {name:"Blayke Brailey",pos:["HK"],label:"Hooker",state:"NSW",num:15},
+  {name:"Jacob Saifiti",pos:["MID"],label:"Prop",state:"NSW",num:16},
+  {name:"Casey McLean",pos:["EDG","CTR"],label:"Bench Back",state:"NSW",num:17},
+  {name:"Matt Burton",pos:["5/8","HB"],label:"Half",state:"NSW",num:18},
+  {name:"Kalyn Ponga",pos:["FB"],label:"Fullback",state:"QLD",num:1},
+  {name:"Selwyn Cobbo",pos:["WFB"],label:"Wing",state:"QLD",num:2},
+  {name:"Robert Toia",pos:["CTR"],label:"Centre",state:"QLD",num:3},
+  {name:"Hamiso Tabuai-Fidow",pos:["WFB","CTR"],label:"Wing/Centre",state:"QLD",num:4},
+  {name:"Jojo Fifita",pos:["WFB","CTR"],label:"Wing/Centre",state:"QLD",num:5},
+  {name:"Cameron Munster",pos:["5/8"],label:"Five-eighth",state:"QLD",num:6},
+  {name:"Sam Walker",pos:["HB"],label:"Halfback",state:"QLD",num:7},
+  {name:"Thomas Flegler",pos:["MID"],label:"Prop",state:"QLD",num:8},
+  {name:"Harry Grant",pos:["HK"],label:"Hooker",state:"QLD",num:9},
+  {name:"Tino Fa'asuamaleaui",pos:["MID"],label:"Prop",state:"QLD",num:10},
+  {name:"Reuben Cotter",pos:["MID","EDG"],label:"Second Row",state:"QLD",num:11},
+  {name:"Kurt Capewell",pos:["EDG"],label:"Second Row",state:"QLD",num:12},
+  {name:"Max Plath",pos:["MID"],label:"Lock",state:"QLD",num:13},
+  {name:"Briton Nikora",pos:["EDG","MID"],label:"Bench Fwd",state:"QLD",num:14},
+  {name:"Lindsay Collins",pos:["MID"],label:"Prop",state:"QLD",num:15},
+  {name:"Patrick Carrigan",pos:["MID"],label:"Prop",state:"QLD",num:16},
+  {name:"Trent Loiero",pos:["MID","EDG"],label:"Bench Fwd",state:"QLD",num:17},
+  {name:"Ezra Mam",pos:["5/8","HB"],label:"Half",state:"QLD",num:18},
+  {name:"Gehamat Shibasaki",pos:["HB","5/8"],label:"Half",state:"QLD",num:19},
+];
+
+const DRAFTERS = ["Luke","Mack","Johnson","Peter","Brain"];
+
+const SLOTS = [
+  {key:"spine", label:"Spine",     desc:"FB, 5/8, HB or HK  (#1,6,7,9)", posGroup:["FB","5/8","HB","HK"]},
+  {key:"wfb1",  label:"WFB/CTR 1",desc:"Wing or Centre",                  posGroup:["WFB","CTR"]},
+  {key:"wfb2",  label:"WFB/CTR 2",desc:"Wing or Centre",                  posGroup:["WFB","CTR"]},
+  {key:"mid",   label:"MID",       desc:"Middle Forward",                  posGroup:["MID"]},
+  {key:"edg",   label:"EDG",       desc:"Edge Forward",                    posGroup:["EDG"]},
+];
+
+function buildSnake(){
+  const order=[];
+  for(let r=0;r<5;r++){
+    const row=r%2===0?[...DRAFTERS]:[...DRAFTERS].reverse();
+    row.forEach((d,i)=>order.push({drafter:d,round:r+1,pick:r*5+i+1,slot:SLOTS[r].key}));
+  }
+  return order;
+}
+
+let S={
+  snake: buildSnake(),
+  idx: 0,
+  picks: [],
+  picked: new Set(),
+  filterPos: "ALL",
+  filterState: "ALL",
+  view: "draft",
+};
+
+function fits(player, slotKey){
+  const slot = SLOTS.find(s=>s.key===slotKey);
+  return player.pos.some(p=>slot.posGroup.includes(p));
+}
+
+function roster(drafter){ return S.picks.filter(p=>p.drafter===drafter); }
+
+function pick(player){
+  const cp = S.snake[S.idx];
+  if(!cp || S.picked.has(player.name)) return;
+  if(!fits(player, cp.slot)){
+    const slot = SLOTS.find(s=>s.key===cp.slot);
+    alert(player.name + " can't fill the " + slot.label + " slot.\nRequired: " + slot.desc);
+    return;
+  }
+  S.picks.push({drafter:cp.drafter, slot:cp.slot, player});
+  S.picked.add(player.name);
+  S.idx++;
+  render();
+}
+
+function reset(){
+  if(!confirm("Reset the entire draft?")) return;
+  S={snake:buildSnake(),idx:0,picks:[],picked:new Set(),filterPos:"ALL",filterState:"ALL",view:S.view};
+  render();
+}
+
+function render(){
+  const cp = S.snake[S.idx];
+  const done = S.idx >= S.snake.length;
+  let h = "";
+
+  // Round bar
+  if(!done && cp){
+    const slot = SLOTS.find(s=>s.key===cp.slot);
+    h += `<div class="round-bar">
+      <strong>Round ${cp.round}</strong><span>·</span>
+      <span>Pick ${cp.pick}/25</span><span>·</span>
+      <span>On the clock: <strong>${cp.drafter}</strong></span><span>·</span>
+      <span>Slot: <strong>${slot.label}</strong> — ${slot.desc}</span>
+    </div>`;
+  }
+
+  // Snake chips
+  h += `<div class="snake-order">`;
+  S.snake.forEach((s,i)=>{
+    let c="chip";
+    if(i===S.idx) c+=" active";
+    else if(i<S.idx) c+=" done";
+    h+=`<span class="${c}">${s.drafter} <small>R${s.round}</small></span>`;
+  });
+  h += `</div>`;
+
+  if(done) h += `<div class="complete-banner">🎉 Draft complete! All 25 picks made.</div>`;
+
+  // View toggle + reset
+  h += `<div class="view-toggle">
+    <button class="view-btn ${S.view==='draft'?'active':''}" onclick="setView('draft')">Pick board</button>
+    <button class="view-btn ${S.view==='boards'?'active':''}" onclick="setView('boards')">All teams</button>
+    <div class="spacer"></div>
+    <button class="reset-btn" onclick="reset()">↺ Reset</button>
+  </div>`;
+
+  if(S.view === "draft"){
+    h += `<div class="main-grid">`;
+
+    // Team panel for current drafter
+    const viewD = done ? DRAFTERS[0] : cp.drafter;
+    h += teamPanel(viewD, done ? null : cp.slot);
+
+    // Player pool panel
+    h += `<div class="panel"><div class="panel-title">Player pool</div>`;
+    if(!done && cp){
+      const slot = SLOTS.find(s=>s.key===cp.slot);
+      h += `<div class="pos-req">📌 Pick a <b>${slot.label}</b> for ${cp.drafter} — ${slot.desc}</div>`;
+    }
+    // State filter
+    h += `<div class="filter-row">`;
+    ["ALL","NSW","QLD"].forEach(f=>{
+      h+=`<button class="filter-btn ${S.filterState===f?'sel':''}" onclick="setFS('${f}')">${f}</button>`;
+    });
+    h += `</div>`;
+    // Pos filter
+    h += `<div class="filter-row">`;
+    ["ALL","FB","WFB","CTR","5/8","HB","HK","MID","EDG"].forEach(f=>{
+      h+=`<button class="filter-btn ${S.filterPos===f?'sel':''}" onclick="setFP('${f}')">${f}</button>`;
+    });
+    h += `</div><div class="player-list">`;
+
+    const filtered = PLAYERS.filter(p=>{
+      if(S.filterState!=="ALL" && p.state!==S.filterState) return false;
+      if(S.filterPos!=="ALL" && !p.pos.includes(S.filterPos)) return false;
+      return true;
+    });
+    filtered.forEach(p=>{
+      const isPicked = S.picked.has(p.name);
+      const fitsNow = !done && cp && fits(p, cp.slot);
+      const sc = p.state==="NSW"?"state-nsw":"state-qld";
+      h+=`<div class="player-row ${isPicked?'picked':''} ${fitsNow&&!isPicked?'fits':''}" onclick="doPick('${p.name.replace(/'/g,"\\'")}')">
+        <span class="p-name">${p.name}</span>
+        <span class="p-pos">${p.label}</span>
+        <span class="state-badge ${sc}">${p.state} #${p.num}</span>
+      </div>`;
+    });
+    h += `</div></div></div>`; // player-list, pool panel, main-grid
+
+    // Pick log
+    if(S.picks.length){
+      h += `<div class="pick-log-wrap"><div class="log-title">Pick log</div><div class="pick-log">`;
+      [...S.picks].reverse().forEach((pk,i)=>{
+        const n = S.picks.length-i;
+        const slot = SLOTS.find(s=>s.key===pk.slot);
+        h+=`<div class="log-row">Pick ${n}: <b>${pk.drafter}</b> → ${pk.player.name} <span style="color:#aaa">(${slot.label})</span></div>`;
+      });
+      h += `</div></div>`;
+    }
+
+  } else {
+    // All teams boards
+    h += `<div class="boards-grid">`;
+    DRAFTERS.forEach(d=>{
+      const r = roster(d);
+      h+=`<div class="board-col"><div class="board-name">${d}</div>`;
+      SLOTS.forEach(slot=>{
+        const pk = r.find(p=>p.slot===slot.key);
+        h+=`<div class="board-slot">
+          <div class="board-slot-label">${slot.label}</div>
+          <div class="board-slot-val ${pk?'':'empty'}">${pk ? pk.player.name.split(' ').slice(-1)[0] : '—'}</div>
+        </div>`;
+      });
+      h+=`</div>`;
+    });
+    h += `</div>`;
+
+    // Full rosters below
+    h += `<div class="full-teams">`;
+    DRAFTERS.forEach(d=> h += teamPanel(d, null));
+    h += `</div>`;
+  }
+
+  document.getElementById('app').innerHTML = h;
+}
+
+function teamPanel(drafter, currentSlot){
+  const r = roster(drafter);
+  let h = `<div class="panel"><div class="panel-title">${drafter}'s team <span style="font-weight:400;color:#bbb">${r.length}/5</span></div>`;
+  SLOTS.forEach(slot=>{
+    const pk = r.find(p=>p.slot===slot.key);
+    const isCur = currentSlot===slot.key;
+    h+=`<div class="pos-slot ${isCur?'current':''}">
+      <span class="pos-tag">${slot.label}</span>`;
+    if(pk){
+      const sc = pk.player.state==="NSW"?"state-nsw":"state-qld";
+      h+=`<span class="slot-name">${pk.player.name}</span><span class="state-badge ${sc}">${pk.player.state}</span>`;
+    } else if(isCur){
+      h+=`<span class="slot-picking">← picking now</span>`;
+    } else {
+      h+=`<span class="slot-empty">empty</span>`;
+    }
+    h+=`</div>`;
+  });
+  h+=`</div>`;
+  return h;
+}
+
+window.setView = v=>{ S.view=v; render(); };
+window.setFP = v=>{ S.filterPos=v; render(); };
+window.setFS = v=>{ S.filterState=v; render(); };
+window.doPick = name=>{
+  const p = PLAYERS.find(x=>x.name===name);
+  if(p) pick(p);
+};
+
+render();
+</script>
+</body>
+</html>
